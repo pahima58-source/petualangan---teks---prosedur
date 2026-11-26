@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petualangan di Negeri Teks Prosedur</title>
+<style>
+:root{--bg1:#bde8ff;--bg2:#e6ffc9;--card:#fffdf5;--ink:#2b2350;--soft:#fff0b8;--pri:#ff7a1a;--ok:#2fb344;--no:#e5484d;--line:#e3d4a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#16224a;--bg2:#1c3b2b;--card:#27234a;--ink:#f5f0ff;--soft:#3b3566;--line:#4b4479}}
+:root[data-theme="dark"]{--bg1:#16224a;--bg2:#1c3b2b;--card:#27234a;--ink:#f5f0ff;--soft:#3b3566;--line:#4b4479}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--bg1),var(--bg2)) fixed;min-height:100vh}
+#app{max-width:860px;margin:0 auto;padding:12px}
+#hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:700}
+#hud .pg{flex:1 1 100%;height:12px;background:var(--soft);border-radius:8px;overflow:hidden}
+#hud .pg i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#ff7a1a);transition:width .6s}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 6px 0 var(--line)}
+h1{font-size:clamp(26px,6vw,44px);margin:6px 0;color:var(--pri);text-shadow:2px 2px 0 var(--soft);text-align:center}
+h2{margin:0 0 6px}
+.btn{font:inherit;font-weight:800;background:var(--pri);color:#fff;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;box-shadow:0 4px 0 #b84f00;margin:4px 2px;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b84f00}
+.btn.alt{background:#6c5ce7;box-shadow:0 4px 0 #4338ad}
+.btn.sm{padding:6px 10px;font-size:14px}
+input{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:3px solid var(--line);width:100%;background:var(--card);color:var(--ink);text-align:center}
+.hero{font-size:80px;text-align:center;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+.how{background:var(--soft);border-radius:14px;padding:10px 16px;margin:12px 0}
+.how li{margin:4px 0}
+.map{position:relative;height:380px;border-radius:22px;overflow:hidden;border:3px solid var(--line);background:linear-gradient(#8fd8ff 0 30%,#7ed957 30%);margin-top:12px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.river{position:absolute;left:40%;bottom:0;width:22%;height:70%;background:#3fb4f5;border-radius:50% 50% 0 0/20%;opacity:.55}
+.node{position:absolute;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:#ffd23f;font-size:36px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;color:#2b2350}
+.node small{font-size:11px;font-weight:800;margin-top:2px}
+.node.lock{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.node.done{background:#7bed9f}
+.node.cur{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.avatar{position:absolute;font-size:34px;transform:translate(-50%,-130%);transition:all .8s;pointer-events:none}
+.deco{position:absolute;font-size:28px;opacity:.9}
+.mas{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.mas b{font-size:46px}
+.say{background:var(--soft);padding:8px 12px;border-radius:14px;flex:1}
+.strip{font-size:26px;letter-spacing:4px;margin:6px 0}
+.strip span{filter:grayscale(1);opacity:.4;display:inline-block}
+.strip span.on{filter:none;opacity:1;animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.5)}}
+.q{font-size:19px;font-weight:700;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-weight:600;padding:12px;margin:8px 0;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.good{background:#c9f7d3;border-color:var(--ok);color:#124d1f}
+.opt.bad{background:#ffd4d6;border-color:var(--no);color:#6a1216;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:26px;font-weight:700;margin:6px 0}
+.slots,.pool{display:flex;flex-direction:column;gap:6px}
+.pool{flex-direction:row;flex-wrap:wrap}
+.slot{border:3px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:42px;cursor:pointer}
+.slot.good{border-color:var(--ok);background:#c9f7d3;color:#124d1f;border-style:solid}
+.slot.bad{border-color:var(--no);background:#ffd4d6;color:#6a1216;border-style:solid}
+.chip{font:inherit;font-weight:600;background:var(--soft);color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.modal{position:fixed;inset:0;background:rgba(20,10,50,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.box{background:var(--card);border-radius:24px;padding:22px;max-width:420px;text-align:center;border:4px solid #ffd23f;animation:pop .5s}
+.box .big{font-size:56px}
+.cf{position:fixed;top:-40px;font-size:26px;z-index:60;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.cert{border:8px double #d99a00;background:var(--card);text-align:center;padding:22px}
+.cert .nm{font-size:34px;color:var(--pri);font-weight:900;border-bottom:3px solid var(--line);display:inline-block;padding:0 20px}
+@media print{#hud,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"></div>
+  <div id="view"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+const fresh=()=>({name:'',score:0,coins:0,done:[],stars:[0,0,0,0,0],got:{}});
+S=fresh();
+
+/* ===== Suara & musik ===== */
+let ac,mOn=false,mt,mi=0;
+function beep(f,d=.14,t='sine',v=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sfx={ok(){beep(660);setTimeout(()=>beep(880),90)},no(){beep(180,.25,'sawtooth',.1)},win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*130))},tap(){beep(440,.06)}};
+function music(on){mOn=on;clearInterval(mt);if(on){const n=[262,294,330,392,440,392,330,294,262,330,392,523,440,392,330,294];mt=setInterval(()=>beep(n[mi++%n.length],.3,'triangle',.04),380)}hud()}
+function confetti(){for(let i=0;i<36;i++){const s=document.createElement('span');s.className='cf';s.textContent=['🎉','⭐','🪙','✨','🎊'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4500)}}
+
+/* ===== HUD ===== */
+function hud(){const st=S.stars.reduce((a,b)=>a+b,0);$('#hud').innerHTML=`<span>🦊 ${S.name||'Petualang'}</span><span>⭐ ${st}</span><span>🪙 ${S.coins}</span><span>🏆 ${S.score} poin</span><span style="margin-left:auto">Progres ${S.done.length}/5</span><button class="btn sm alt" onclick="music(!mOn)">${mOn?'🔊':'🔇'} Musik</button><div class="pg"><i style="width:${S.done.length*20}%"></i></div>`}
+const V=h=>{$('#view').innerHTML=h;window.scrollTo(0,0)};
+
+/* ===== Layar awal ===== */
+function start(){S=fresh();hud();V(`<div class="card"><div class="hero">🦊📜</div><h1>PETUALANGAN DI NEGERI TEKS PROSEDUR</h1>
+<p style="text-align:center;font-weight:700">Kitab Prosedur kuno telah terpecah menjadi lima bagian dan sihir Negeri Prosedur menghilang! Maukah kamu menyelamatkannya?</p>
+<input id="nm" maxlength="18" placeholder="Tulis namamu di sini…" autocomplete="off">
+<div class="how"><b>📖 Petunjuk Permainan</b><ol><li>Tulis namamu, lalu tekan <b>Mulai Petualangan</b>.</li><li>Selesaikan 5 misi di peta secara berurutan.</li><li>Setiap jawaban benar = <b>10 poin</b> dan 5 koin.</li><li>Jawaban salah? Tenang, kamu boleh mencoba lagi!</li><li>Makin sedikit salah, makin banyak ⭐ yang kamu dapat.</li><li>Kumpulkan lencana dan raih sertifikat Pahlawan!</li></ol></div>
+<div style="text-align:center"><button class="btn" style="font-size:22px" onclick="begin()">🚀 Mulai Petualangan</button></div></div>`)}
+function begin(){S.name=($('#nm').value.trim()||'Petualang');sfx.ok();if(!mOn)music(true);map()}
+
+/* ===== Peta ===== */
+const P=[[12,68],[31,34],[51,70],[72,34],[88,66]];
+function map(){hud();const cur=Math.min(S.done.length,4);
+V(`<div class="card"><h2>🗺️ Peta Negeri Prosedur</h2><div>Halo, <b>${S.name}</b>! Pilih misi yang menyala untuk melanjutkan.</div>
+<div class="map"><div class="river"></div>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 68 Q20 30 31 34 T51 70 T72 34 T88 66" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/></svg>
+<span class="deco" style="left:3%;top:40%">🌲</span><span class="deco" style="left:20%;top:78%">🌳</span><span class="deco" style="left:60%;top:50%">🌼</span><span class="deco" style="left:82%;top:85%">🌿</span><span class="deco" style="left:70%;top:5%">☁️</span><span class="deco" style="left:15%;top:8%">☁️</span><span class="deco" style="left:45%;top:10%">☀️</span>
+${L.map((l,i)=>{const lock=i>S.done.length,dn=S.done.includes(i);return `<button class="node ${lock?'lock':''} ${dn?'done':''} ${i==cur&&!dn?'cur':''}" style="left:${P[i][0]}%;top:${P[i][1]}%" onclick="openL(${i})">${lock?'🔒':l.e}<small>Level ${i+1}</small></button>`}).join('')}
+<span class="avatar" style="left:${P[cur][0]}%;top:${P[cur][1]}%">🦊</span></div>
+<div style="margin-top:10px">${L.map((l,i)=>`<div>${S.done.includes(i)?'🏅':'⬜'} <b>L${i+1}</b> ${l.n} ${S.done.includes(i)?'— '+'⭐'.repeat(S.stars[i])+' '+l.b:''}</div>`).join('')}</div>
+<button class="btn alt noprint" onclick="if(confirm('Ulangi seluruh permainan dari awal?'))start()">🔄 Ulangi Permainan</button></div>`)}
+function openL(i){if(i>S.done.length){sfx.no();return}sfx.tap();L[i].run(i)}
+
+/* ===== Kerangka level ===== */
+function frame(i,say,body){V(`<div class="card"><button class="btn sm alt" onclick="map()">⬅ Peta</button> <b>Level ${i+1}: ${L[i].e} ${L[i].n}</b>
+<div class="mas"><b id="mas">🦊</b><div class="say" id="say">${say}</div></div><div id="play">${body}</div></div>`)}
+function talk(m,f){$('#say').innerHTML=m;$('#mas').textContent=f}
+function pts(id){if(S.got[id])return;S.got[id]=1;S.score+=10;S.coins+=5;hud()}
+
+/* ===== Mesin kuis ===== */
+function quiz(qs,o){let i=0,w=0;
+const next=()=>{if(i>=qs.length)return o.done(w);const q=qs[i],op=sh(q[1].map((t,k)=>[t,k==q[2]])),id=o.id+'-'+i;
+$('#play').innerHTML=`<div class="strip">${qs.map((_,k)=>`<span class="${k<i?'on':''}">${o.strip}</span>`).join('')}</div><div style="font-size:14px">Soal ${i+1} dari ${qs.length}</div><div class="q">${q[0]}</div>${op.map((x,k)=>`<button class="opt" data-k="${k}">${x[0]}</button>`).join('')}<div class="fb" id="fb"></div><div id="nx"></div>`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=op[b.dataset.k];if(x[1]){document.querySelectorAll('.opt').forEach(e=>e.disabled=true);b.classList.add('good');sfx.ok();pts(id);talk('Hebat! +10 poin 🪙 '+q[3],'😄');$('#fb').innerHTML='✅ Benar!';$('#nx').innerHTML=`<button class="btn" id="go">${i+1<qs.length?'Lanjut ➜':'Selesai ✔'}</button>`;$('#go').onclick=()=>{i++;talk('Ayo lanjut!','🦊');next()}}else{b.disabled=true;b.classList.add('bad');w++;sfx.no();talk('Hampir! Baca lagi dengan teliti, lalu coba jawaban lain ya.','😅');$('#fb').innerHTML='❌ Belum tepat, coba lagi!'}})};
+next()}
+
+/* ===== Mesin urutan ===== */
+function order(items,id,cb){let pool=sh(items.map((_,k)=>k)),ans=[],st=[],msg='',w=0,ok=false;
+const draw=()=>{$('#play').innerHTML=`<div>Tekan kotak pilihan untuk menaruhnya ke urutan. Tekan kotak di urutan untuk melepasnya.</div><p><b>Urutanmu:</b></p><div class="slots">${items.map((_,k)=>`<div class="slot ${st[k]||''}" data-a="${k}">${k+1}. ${ans[k]!=null?items[ans[k]]:'<i style="opacity:.5">kosong</i>'}</div>`).join('')}</div><p><b>Pilihan:</b></p><div class="pool">${pool.map(k=>`<button class="chip" data-p="${k}">${items[k]}</button>`).join('')}</div><div class="fb">${msg}</div>${ok?'<button class="btn" id="go">Lanjut ➜</button>':'<button class="btn" id="ck">Periksa ✔</button><button class="btn alt" id="rs">Ulangi susunan</button>'}`;
+if(ok){$('#go').onclick=()=>cb(w);return}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sfx.tap();const k=+b.dataset.p;pool=pool.filter(x=>x!=k);ans.push(k);st=[];msg='';draw()});
+document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;if(ans[a]==null)return;pool.push(ans.splice(a,1)[0]);st=[];msg='';draw()});
+$('#rs').onclick=()=>{pool=sh(items.map((_,k)=>k));ans=[];st=[];msg='';draw()};
+$('#ck').onclick=()=>{if(ans.length<items.length){msg='⚠️ Lengkapi dulu semua urutan ya.';draw();return}
+st=ans.map((a,k)=>a==k?'good':'bad');if(ans.every((a,k)=>a==k)){ok=true;msg='✅ Urutanmu benar! +10 poin';sfx.ok();pts(id);talk('Luar biasa! Urutanmu sempurna!','🤩')}else{w++;sfx.no();msg='❌ Ada yang belum tepat (warna merah). Lepas dan susun lagi!';talk('Pikirkan: mana yang harus dilakukan lebih dulu?','🤔')}draw()};};
+draw()}
+
+/* ===== Selesai level ===== */
+function fin(i,w,extra){const st=w==0?3:w<=2?2:1;S.stars[i]=Math.max(S.stars[i],st);if(!S.done.includes(i)){S.done.push(i);S.coins+=20}hud();sfx.win();confetti();
+const last=i==4;const m=document.createElement('div');m.className='modal';
+m.innerHTML=`<div class="box"><div class="big">🏅</div><h2>Misi Selesai!</h2><p>${extra}</p><div style="font-size:34px">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Lencana: <b>${L[i].b}</b><br>Bonus +20 🪙 • Total ${S.score} poin</p><button class="btn" id="mn">${last?'🎓 Lihat Sertifikat':'🗺️ Kembali ke Peta'}</button></div>`;
+document.body.appendChild(m);$('#mn').onclick=()=>{m.remove();last?cert():map()}}
+
+/* ===== Data level ===== */
+const L=[
+{n:'Hutan Tujuan',e:'🌳',b:'Lencana Penjelajah Hutan',run(i){
+frame(i,'Selamat datang di Hutan Tujuan! Jawab 4 pertanyaan untuk mendapatkan 4 kunci 🔑 pembuka gerbang hutan.',`<div class="how"><b>📚 Belajar dulu:</b><br>• <b>Teks prosedur</b> adalah teks yang berisi langkah-langkah untuk melakukan atau membuat sesuatu secara berurutan.<br>• <b>Tujuannya</b>: membantu pembaca melakukan sesuatu dengan benar, runtut, dan berhasil.<br>• Contoh: cara membuat teh, cara mencuci tangan, cara memakai alat, resep masakan.</div><button class="btn" id="st">Mulai Tantangan 🔑</button>`);
+$('#st').onclick=()=>quiz([
+['Teks prosedur adalah teks yang berisi …',['langkah-langkah melakukan sesuatu secara berurutan','cerita tentang pengalaman liburan','pendapat penulis tentang suatu masalah','bait-bait puisi tentang alam'],0,'Teks prosedur berisi langkah berurutan.'],
+['Apa tujuan utama teks prosedur?',['Menghibur pembaca dengan cerita lucu','Membantu pembaca melakukan sesuatu dengan benar','Mengajak pembaca membeli barang','Menceritakan tokoh terkenal'],1,'Tujuannya membimbing pembaca.'],
+['Manakah yang termasuk contoh teks prosedur?',['Kisah Si Kancil dan Buaya','Pengumuman lomba menggambar','Cara Membuat Teh Manis Hangat','Puisi Hujan di Bulan Juni'],2,'“Cara membuat …” adalah ciri judul teks prosedur.'],
+['Mengapa langkah dalam teks prosedur harus berurutan?',['Agar teksnya tampak panjang','Agar hasil kegiatan berhasil dan tidak salah','Supaya pembaca cepat bosan','Karena penulis suka mengurutkan'],1,'Urutan yang salah bisa membuat hasilnya gagal.']
+],{id:'L1',strip:'🔑',done:w=>{talk('Semua kunci terkumpul! Gerbang hutan terbuka! 🔓','🥳');fin(i,w,'Kamu mengumpulkan 4 kunci 🔑 dan membuka jalan menuju Desa Struktur!')}})}},
+
+{n:'Desa Struktur',e:'🏘️',b:'Lencana Arsitek Desa',run(i){
+frame(i,'Di Desa Struktur, kitab terpecah menjadi bagian-bagian acak. Susun menjadi teks yang utuh!',`<div class="how"><b>📚 Struktur teks prosedur:</b><br>1️⃣ <b>Judul</b> – menyebutkan apa yang akan dibuat/dilakukan.<br>2️⃣ <b>Tujuan</b> – alasan atau hasil yang ingin dicapai.<br>3️⃣ <b>Alat dan bahan</b> – daftar benda yang dibutuhkan.<br>4️⃣ <b>Langkah-langkah</b> – kegiatan yang dilakukan berurutan.</div><button class="btn" id="st">Susun Kitab ⭐</button>`);
+$('#st').onclick=()=>order(['Cara Menyeduh Teh Manis','Tujuan: agar kamu dapat menyeduh teh manis yang nikmat.','Alat dan bahan: gelas, sendok, teh celup, gula, dan air panas.','Langkah-langkah: 1. Masukkan teh celup ke gelas. 2. Tuang air panas. 3. Tambahkan gula lalu aduk.'],'L2',w=>fin(i,w,'Kitab bagian kedua utuh kembali! Desa Struktur bercahaya.'))}},
+
+{n:'Sungai Ciri Kebahasaan',e:'🌊',b:'Lencana Penyeberang Sungai',run(i){
+frame(i,'Sungai ini deras! Jawab teka-teki dengan benar untuk menaruh batu 🪨 dan menyeberang.',`<div class="how"><b>📚 Ciri kebahasaan:</b><br>• <b>Kalimat perintah</b>: menyuruh pembaca, contoh “Aduklah adonan.”<br>• <b>Kata kerja tindakan</b>: potong, aduk, tuang, rebus, tekan.<br>• <b>Konjungsi temporal</b> (urutan waktu): lalu, kemudian, setelah itu, sebelum, sesudah, akhirnya.<br>• <b>Keterangan</b>: tambahan info (waktu, cara, tempat, alat), contoh “selama 5 menit”, “dengan sendok”.</div><button class="btn" id="st">Seberangi Sungai 🪨</button>`);
+$('#st').onclick=()=>quiz([
+['Manakah yang merupakan kalimat perintah?',['Mangga itu sangat manis.','Apakah kamu sudah makan?','Kupas mangga dengan hati-hati.','Ibu sedang memasak di dapur.'],2,'Kalimat perintah menyuruh melakukan sesuatu.'],
+['Kata kerja tindakan pada kalimat “Potong mangga menjadi dadu kecil.” adalah …',['mangga','potong','menjadi','kecil'],1,'“Potong” menyatakan tindakan.'],
+['Konjungsi temporal pada kalimat “Setelah air mendidih, masukkan mi.” adalah …',['air','mendidih','setelah','masukkan'],2,'“Setelah” menunjukkan urutan waktu.'],
+['Keterangan waktu pada kalimat “Aduk adonan selama dua menit.” adalah …',['Aduk','adonan','selama dua menit','Aduk adonan'],2,'“Selama dua menit” menjelaskan lamanya waktu.'],
+['Kelompok kata yang semuanya konjungsi temporal adalah …',['lalu, kemudian, setelah itu','garam, gula, air','potong, aduk, tuang','cepat, lambat, pelan'],0,'Ketiganya penanda urutan waktu.'],
+['“Tuang air perlahan-lahan ke dalam gelas.” Keterangan cara pada kalimat itu adalah …',['Tuang','air','ke dalam gelas','perlahan-lahan'],3,'“Perlahan-lahan” menjelaskan cara menuang; “ke dalam gelas” adalah keterangan tempat.']
+],{id:'L3',strip:'🪨',done:w=>{talk('Kamu sudah sampai di seberang!','🥳');fin(i,w,'Kamu menyeberangi sungai lewat 6 batu 🪨!')}})}},
+
+{n:'Laboratorium Prosedur',e:'🧪',b:'Lencana Ilmuwan Prosedur',run(i){
+const T={'🥭 Cara Membuat Jus Mangga':['Siapkan mangga matang, gula, air, dan es batu.','Kupas mangga lalu potong kecil-kecil.','Masukkan potongan mangga, gula, dan air ke blender.','Blender hingga halus.','Tuang jus ke dalam gelas.','Tambahkan es batu, lalu sajikan.'],
+'🧼 Cara Mencuci Tangan':['Basahi kedua tangan dengan air mengalir.','Tuang sabun secukupnya ke telapak tangan.','Gosok seluruh permukaan tangan selama 20 detik.','Bilas tangan dengan air bersih.','Keringkan tangan dengan tisu atau lap bersih.'],
+'🍜 Cara Membuat Mi Instan':['Siapkan mi, bumbu, panci, dan mangkuk.','Rebus 400 ml air hingga mendidih.','Masukkan mi ke dalam air mendidih.','Masak mi selama tiga menit.','Sambil menunggu, tuang bumbu ke mangkuk.','Angkat mi, tiriskan, lalu campur dengan bumbu.','Sajikan mi selagi hangat.']};
+let W=0,D=[];
+const pick=()=>{frame(i,'Pilih eksperimen! Selesaikan minimal 1 tema, makin banyak makin hebat. Tema bawah lebih sulit.',`<div class="how">Susunlah langkah-langkah agar benar. Perhatikan kata <b>siapkan</b> (awal) dan <b>sajikan</b>/<b>keringkan</b> (akhir)!</div><div class="themes">${Object.keys(T).map((k,j)=>`<button class="btn ${D.includes(k)?'alt':''}" data-t="${j}">${D.includes(k)?'✅ ':''}${k}</button>`).join('')}</div>${D.length?'<div style="text-align:center"><button class="btn" id="fn" style="background:var(--ok)">🏁 Selesaikan Misi</button></div>':''}`);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=Object.keys(T)[b.dataset.t];talk(k+': susun langkahnya!','🧑‍🔬');$('#play').innerHTML='';order(T[k],'L4-'+k,w=>{W+=w;if(!D.includes(k))D.push(k);pick()})});
+if(D.length)$('#fn').onclick=()=>fin(i,W,`Kamu menyelesaikan ${D.length} eksperimen prosedur!`)};
+pick()}},
+
+{n:'Istana Tantangan Akhir',e:'🏰',b:'Lencana Pahlawan Istana',run(i){
+frame(i,'Inilah ujian terakhir! 10 soal dari semua materi. Kamu pasti bisa!',`<div class="how"><b>👑 Tantangan Akhir:</b> 10 soal tentang pengertian, tujuan, struktur, ciri kebahasaan, dan urutan teks prosedur. Skor maksimal 100.</div><button class="btn" id="st">Masuki Istana 🏰</button>`);
+$('#st').onclick=()=>quiz([
+['Teks yang berisi urutan langkah untuk membuat atau melakukan sesuatu disebut …',['teks narasi','teks prosedur','teks puisi','teks berita'],1,'Itulah teks prosedur.'],
+['Tujuan teks prosedur adalah …',['menghibur pembaca','membujuk pembaca membeli','memandu pembaca melakukan sesuatu dengan benar','menceritakan kejadian masa lalu'],2,'Teks prosedur memandu pembaca.'],
+['Bagian yang berisi daftar benda yang diperlukan disebut …',['judul','tujuan','alat dan bahan','langkah-langkah'],2,'Alat dan bahan = daftar kebutuhan.'],
+['Susunan struktur teks prosedur yang tepat adalah …',['langkah – judul – tujuan – bahan','judul – tujuan – alat dan bahan – langkah-langkah','tujuan – langkah – judul – bahan','bahan – judul – langkah – tujuan'],1,'Judul, tujuan, alat/bahan, lalu langkah-langkah.'],
+['Manakah kalimat perintah?',['Rebus air hingga mendidih.','Air itu sangat panas.','Siapa yang merebus air?','Kompor sedang menyala.'],0,'Kalimat perintah menyuruh melakukan tindakan.'],
+['Konjungsi temporal pada “Setelah sabun dibilas, keringkan tangan.” adalah …',['sabun','dibilas','setelah','tangan'],2,'“Setelah” menandai urutan waktu.'],
+['Kata kerja tindakan pada “Kupas dan potong mangga itu.” adalah …',['mangga','itu','kupas dan potong','dan'],2,'Kupas dan potong adalah tindakan.'],
+['Keterangan pada “Aduk teh dengan sendok kecil.” adalah …',['Aduk','teh','dengan sendok kecil','Aduk teh'],2,'“Dengan sendok kecil” menjelaskan alat.'],
+['Urutan yang benar untuk menyeduh teh adalah …',['tuang air panas – masukkan teh celup – aduk – gula','masukkan teh celup – tuang air panas – tambah gula – aduk','aduk – tuang air – gula – teh celup','gula – aduk – teh celup – air panas'],1,'Teh dulu, air, gula, lalu aduk.'],
+['Kata penghubung yang cocok untuk langkah paling akhir adalah …',['pertama','sebelum itu','akhirnya','mula-mula'],2,'“Akhirnya” menunjukkan langkah terakhir.']
+],{id:'L5',strip:'⭐',done:w=>{talk('Kamu berhasil melewati semua ujian!','👑');fin(i,w,`Skor akhirmu: <b>${S.score}</b> poin. Kamu menjawab benar pada percobaan pertama sebanyak ${10-w>0?Math.max(0,10-w):0} soal.`)}})}}
+];
+
+/* ===== Sertifikat ===== */
+function cert(){hud();confetti();V(`<div class="card cert"><div style="font-size:60px">🏆🦊🏆</div><h2>SERTIFIKAT PENGHARGAAN</h2><p>Diberikan kepada</p><div class="nm">${S.name}</div><p>sebagai</p><h2 style="color:var(--pri)">PAHLAWAN TEKS PROSEDUR</h2>
+<p>Skor: <b>${S.score}</b> • ⭐ ${S.stars.reduce((a,b)=>a+b,0)}/15 • 🪙 ${S.coins} koin</p>
+<p style="font-size:30px">${L.map(l=>l.e).join(' ')}</p><div>${L.map(l=>'🏅 '+l.b).join('<br>')}</div>
+<h2 style="margin-top:14px">SELAMAT! Kamu telah menjadi Pahlawan Teks Prosedur dan berhasil menyelamatkan Negeri Prosedur!</h2>
+<div class="noprint"><button class="btn alt" onclick="window.print()">🖨️ Cetak</button><button class="btn" onclick="start()">🔄 Ulangi Permainan</button></div></div>`)}
+
+start();
+</script>
+</body>
+</html>
